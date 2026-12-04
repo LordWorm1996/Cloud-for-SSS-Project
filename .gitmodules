@@ -1,0 +1,6 @@
+[submodule "INFRA"]
+	path = INFRA
+	url = https://github.com/LordWorm1996/INFRA.git
+[submodule "APP"]
+	path = APP
+	url = https://github.com/LordWorm1996/APP.git
