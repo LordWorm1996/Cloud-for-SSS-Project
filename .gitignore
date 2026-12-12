@@ -1,0 +1,15 @@
+# Rust bundle generated files
+bundle/target/
+bundle/.generated/
+bundle/.keys/
+
+# Generated deployment configuration and secrets
+INFRA/ansible/vault.yml
+INFRA/ansible/inventory/generated.ini
+
+# Terraform local files
+INFRA/terraform/.terraform/
+INFRA/terraform/*.tfstate
+INFRA/terraform/*.tfstate.*
+INFRA/terraform/tfplan
+INFRA/terraform/terraform.tfvars

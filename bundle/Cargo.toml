@@ -1,6 +1,9 @@
 [package]
-name = "bundle"
-version = "0.1.0"
+name = "cloud-sss-bundle"
+version = "1.0.0"
 edition = "2024"
+description = "Automates deployment of the Cloud for SSS AWS environment"
 
-[dependencies]
+[[bin]]
+name = "cloud-sss-bundle"
+path = "src/main.rs"
