@@ -1,8 +1,0 @@
-[package]
-name = "cloud-sss-bundle"
-version = "1.0.0"
-edition = "2021"
-
-[[bin]]
-name = "cloud-sss-bundle"
-path = "src/main.rs"
