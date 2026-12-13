@@ -1,0 +1,35 @@
+name: Sync submodules
+
+on:
+  repository_dispatch:
+    types: [submodule-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update submodules
+        env:
+          TOKEN: ${{ secrets.SUBMODULE_TOKEN }}
+        run: |
+          AUTH="url.https://x-access-token:${TOKEN}@github.com/.insteadOf"
+          git -c "$AUTH=https://github.com/" -c "$AUTH=git@github.com:" \
+            submodule update --init --remote
+
+      - name: Commit and push
+        run: |
+          git add APP INFRA
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update APP and INFRA"
+          git push
