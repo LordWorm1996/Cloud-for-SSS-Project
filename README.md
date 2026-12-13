@@ -11,3 +11,6 @@ cargo run
 - Currently there's nothing to run as the script is being written!
 
 ## Troubleshooting
+
+
+## How to Destroy the Deployment
