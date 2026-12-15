@@ -6,7 +6,6 @@
 - API behind API Gateway, APP served by CloudFront
 - File saved on S3
 - Infrastructure built using an automation tool
-- Terraform deploys the whole stack (infrastructure, API code and website)
 - Security for secrets
 - CI/CD Actions
 - Security and drift check
