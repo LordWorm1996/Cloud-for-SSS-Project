@@ -25,9 +25,11 @@ fn cmd(program: &str, args: &[&str]) -> Command {
 }
 
 fn run(mut c: Command) -> Result<()> {
+    let description = format!("{c:?}");
     match c.status() {
         Ok(s) if s.success() => Ok(()),
-        _ => Err(format!("This step failed: {c:?}")),
+        Ok(s) => Err(format!("{description} exited with {s}")),
+        Err(e) => Err(format!("Could not start {description}: {e}")),
     }
 }
 
@@ -45,6 +47,7 @@ fn deploy() -> Result<()> {
         .parent()
         .ok_or("Bad folder")?;
     let tf_dir = root.join("INFRA/terraform");
+    let bootstrap_dir = tf_dir.join("bootstrap");
     let app = root.join("APP");
 
     let whoami = [
@@ -84,6 +87,35 @@ fn deploy() -> Result<()> {
         ],
     ))?;
 
+    let state_bucket = format!("cloud-for-sss-tfstate-{account}");
+    let profile = |mut c: Command| {
+        c.env("AWS_PROFILE", PROFILE)
+            .env("AWS_REGION", REGION)
+            .env("AWS_DEFAULT_REGION", REGION);
+        c
+    };
+
+    let bucket_exists = {
+        let mut c = cmd("aws", &["s3api", "head-bucket", "--bucket", &state_bucket]);
+        c = profile(c);
+        c.status().map(|s| s.success()).unwrap_or(false)
+    };
+
+    println!("Preparing Terraform state bucket {state_bucket}...");
+    let mut bootstrap_init = cmd("terraform", &["init", "-input=false"]);
+    bootstrap_init.current_dir(&bootstrap_dir);
+    run(profile(bootstrap_init))?;
+
+    let mut bootstrap_apply = cmd("terraform", &["apply", "-input=false", "-auto-approve"]);
+    bootstrap_apply
+        .current_dir(&bootstrap_dir)
+        .env(
+            "TF_VAR_create_bucket",
+            if bucket_exists { "false" } else { "true" },
+        )
+        .env("TF_VAR_state_bucket", &state_bucket);
+    run(profile(bootstrap_apply))?;
+
     let terraform = |args: &[&str]| {
         let mut c = cmd("terraform", args);
         c.current_dir(&tf_dir)
@@ -92,8 +124,18 @@ fn deploy() -> Result<()> {
             .env("TF_VAR_app_path", &app);
         c
     };
+
+    println!("Initializing main Terraform configuration...");
+    let backend = format!("bucket={state_bucket}");
+    run(terraform(&[
+        "init",
+        "-input=false",
+        "-reconfigure",
+        "-backend-config",
+        &backend,
+    ]))?;
+
     println!("Deploying (this can take 10 minutes)...");
-    run(terraform(&["init", "-input=false"]))?;
     run(terraform(&["apply", "-input=false", "-auto-approve"]))?;
     println!(
         "\nDeployed! Open {}",
