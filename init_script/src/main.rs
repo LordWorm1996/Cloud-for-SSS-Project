@@ -40,35 +40,12 @@ fn read(mut c: Command) -> Result<String> {
     }
 }
 
-fn installed(program: &str) -> bool {
-    Command::new(program)
-        .arg("--version")
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
-}
-
 fn deploy() -> Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .ok_or("Bad folder")?;
     let tf_dir = root.join("INFRA/terraform");
     let app = root.join("APP");
-    if !tf_dir.join("providers.tf").exists() || !app.join("API/app.py").exists() {
-        return Err("APP or INFRA is empty. Run: git submodule update --init".into());
-    }
-
-    let missing: Vec<&str> = [
-        ("AWS CLI", installed("aws")),
-        ("Terraform", installed("terraform")),
-    ]
-    .iter()
-    .filter(|(_, ok)| !ok)
-    .map(|(name, _)| *name)
-    .collect();
-    if !missing.is_empty() {
-        return Err(format!("Please install: {}", missing.join(", ")));
-    }
 
     let whoami = [
         "sts",
@@ -127,7 +104,7 @@ fn deploy() -> Result<()> {
 
 fn main() {
     if let Err(message) = deploy() {
-        eprintln!("\n{message}\n\nFix the problem above and run it again.");
+        eprintln!("\n{message}\n\nError during runtime, fix the error and re-run, exiting...");
         std::process::exit(1);
     }
 }
