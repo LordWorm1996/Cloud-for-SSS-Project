@@ -58,11 +58,9 @@ fn deploy() -> Result<()> {
         return Err("APP or INFRA is empty. Run: git submodule update --init".into());
     }
 
-    let python = ["python3", "python"].into_iter().find(|p| installed(p));
     let missing: Vec<&str> = [
         ("AWS CLI", installed("aws")),
         ("Terraform", installed("terraform")),
-        ("Python", python.is_some()),
     ]
     .iter()
     .filter(|(_, ok)| !ok)
@@ -114,8 +112,7 @@ fn deploy() -> Result<()> {
         c.current_dir(&tf_dir)
             .env("AWS_PROFILE", PROFILE)
             .env("TF_VAR_region", REGION)
-            .env("TF_VAR_app_path", &app)
-            .env("TF_VAR_python", python.unwrap());
+            .env("TF_VAR_app_path", &app);
         c
     };
     println!("Deploying (this can take 10 minutes)...");
