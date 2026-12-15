@@ -8,7 +8,7 @@ git clone --recurse-submodules https://github.com/LordWorm1996/Cloud-for-SSS-Pro
 cd Cloud-for-SSS-Project/init_script
 cargo run
 ```
-![[image img/example.png]]
+![Example image](./img/example.png)
 
 ## Troubleshooting
 
