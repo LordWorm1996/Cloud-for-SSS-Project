@@ -1,2 +1,4 @@
 init_script/target/
 init_script/build/
+destroy_script/target/
+destroy_script/build/
