@@ -285,20 +285,24 @@ fn destroy_all() -> Result<()> {
         c
     };
 
-    println!("\n1/4 Destroying main infrastructure...");
+    println!("\n1/5 Emptying project files bucket...");
+    let files_bucket = format!("cloud-for-sss-{account}-files");
+    empty_bucket(&files_bucket)?;
+
+    println!("\n2/5 Destroying main infrastructure...");
     let mut main_destroy = cmd("terraform", &["destroy", "-input=false", "-auto-approve"]);
     main_destroy.current_dir(&tf_dir);
     run(profile(main_destroy))?;
 
-    println!("\n2/4 Removing all versions from the state bucket...");
+    println!("\n3/5 Removing all versions from the state bucket...");
     empty_bucket(&bucket)?;
 
-    println!("\n3/4 Initializing bootstrap Terraform...");
+    println!("\n4/5 Initializing bootstrap Terraform...");
     let mut bootstrap_init = cmd("terraform", &["init", "-input=false"]);
     bootstrap_init.current_dir(&bootstrap_dir);
     run(profile(bootstrap_init))?;
 
-    println!("\n4/4 Destroying the state bucket...");
+    println!("\n5/5 Destroying the state bucket...");
     let mut bootstrap_destroy = cmd("terraform", &["destroy", "-input=false", "-auto-approve"]);
     bootstrap_destroy
         .current_dir(&bootstrap_dir)
