@@ -54,7 +54,7 @@ fn deploy() -> Result<()> {
         .ok_or("Bad folder")?;
     let tf_dir = root.join("INFRA/terraform");
     let app = root.join("APP");
-    if !tf_dir.join("main.tf").exists() || !app.join("API/app.py").exists() {
+    if !tf_dir.join("providers.tf").exists() || !app.join("API/app.py").exists() {
         return Err("APP or INFRA is empty. Run: git submodule update --init".into());
     }
 
