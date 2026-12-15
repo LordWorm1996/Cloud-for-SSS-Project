@@ -95,12 +95,6 @@ fn deploy() -> Result<()> {
         c
     };
 
-    let bucket_exists = {
-        let mut c = cmd("aws", &["s3api", "head-bucket", "--bucket", &state_bucket]);
-        c = profile(c);
-        c.status().map(|s| s.success()).unwrap_or(false)
-    };
-
     println!("Preparing Terraform state bucket {state_bucket}...");
 
     let mut bootstrap_init = cmd("terraform", &["init", "-input=false"]);
