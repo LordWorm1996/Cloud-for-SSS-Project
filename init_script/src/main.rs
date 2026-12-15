@@ -102,18 +102,18 @@ fn deploy() -> Result<()> {
     };
 
     println!("Preparing Terraform state bucket {state_bucket}...");
+
     let mut bootstrap_init = cmd("terraform", &["init", "-input=false"]);
     bootstrap_init.current_dir(&bootstrap_dir);
     run(profile(bootstrap_init))?;
 
     let mut bootstrap_apply = cmd("terraform", &["apply", "-input=false", "-auto-approve"]);
+
     bootstrap_apply
         .current_dir(&bootstrap_dir)
-        .env(
-            "TF_VAR_create_bucket",
-            if bucket_exists { "false" } else { "true" },
-        )
+        .env("TF_VAR_create_bucket", "true")
         .env("TF_VAR_state_bucket", &state_bucket);
+
     run(profile(bootstrap_apply))?;
 
     let terraform = |args: &[&str]| {
