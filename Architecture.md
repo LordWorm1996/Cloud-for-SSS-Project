@@ -27,6 +27,7 @@
 - Bundle Script: Rust (cause why not)
 - Private S3 buckets, public webserver and API
 - AWS Free Tier where possible
+- Logs on CloudWatch
 
 ## File Structure
 
