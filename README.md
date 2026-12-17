@@ -17,7 +17,13 @@ cargo run
 - Choose option 1 to install
 - You MUST have a browser if you don't run `aws login --remote` and proceed with it and re-run
 
+## Website
+
 ![Example image](./img/example.png)
+
+## Diagram of Infrastructure
+
+![Example image](./img/diagram.png)
 
 ## Troubleshooting
 
