@@ -9,11 +9,14 @@ APP and API for AWS
 - `terraform`
 
 ## How to Deploy
-```
+```bash 
 git clone --recurse-submodules https://github.com/LordWorm1996/Cloud-for-SSS-Project.git
 cd Cloud-for-SSS-Project/init_script
 cargo run
 ```
+- Choose option 1 to install
+- You MUST have a browser if you don't run `aws login --remote` and proceed with it and re-run
+
 ![Example image](./img/example.png)
 
 ## Troubleshooting
@@ -24,3 +27,5 @@ cargo run
 - If you think that you have encountered a bug feel free to open an issue or submit a fix with a pull request
 
 ## How to Destroy the Deployment
+
+- When you run the script to deploy it choose option 2 to destroy the installation
